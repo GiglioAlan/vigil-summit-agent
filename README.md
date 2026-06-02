@@ -70,17 +70,17 @@ curl http://localhost:8000/api/dashboard/stats \
 | `director_manufacturing` | Diretor de TI · Metalúrgica ABC · Manufatura |
 | `manager_retail` | Gerente de Segurança · Varejo 360 · Enterprise |
 
-### Acesso para o time Pareto
+### Acesso para o time avaliador
 
-Para teste sem configuração local, **entre em contato pelo e-mail do desafio** para receber acesso temporário ao ambiente de staging. O e-mail `ramon@pareto.io` pode ser usado para criar um lead de teste diretamente:
+Para testar o fluxo completo, basta registrar um lead com qualquer email:
 
 ```bash
 curl -X POST http://localhost:8000/api/leads/register \
   -H "Content-Type: application/json" \
-  -d '{"name":"Ramon Pareto","email":"ramon@pareto.io","company":"Pareto","role":"AI Engineer"}'
+  -d '{"name":"Avaliador","email":"seu@email.com","company":"Empresa","role":"CISO"}'
 ```
 
-O agente irá enriquecer o perfil, enviar e-mail de boas-vindas (ou log no console se sem chave Resend) e agendar as comunicações da régua pré-evento automaticamente.
+O agente irá enriquecer o perfil, enviar e-mail de boas-vindas (ou logar no console se sem chave Resend) e agendar as comunicações da régua pré-evento automaticamente.
 
 ### Conversa demonstrável — transcrição real do agente
 
