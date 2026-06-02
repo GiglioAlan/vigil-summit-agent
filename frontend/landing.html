@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vigil Summit 2026 — Segurança para a Era da IA</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy: #0f3460;
+      --dark: #16213e;
+      --red: #e94560;
+      --light-blue: #0f9b8e;
+      --gray: #f8f9fa;
+      --text: #2d3748;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--text);
+      background: #fff;
+    }
+
+    /* NAV */
+    nav {
+      background: var(--dark);
+      padding: 16px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 100;
+    }
+    .logo { color: white; font-weight: 700; font-size: 20px; }
+    .logo span { color: var(--red); }
+    nav a { color: #ccc; text-decoration: none; margin-left: 24px; font-size: 14px; }
+    nav a:hover { color: white; }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, var(--dark) 0%, var(--navy) 60%, #1a4a7a 100%);
+      color: white;
+      padding: 120px 40px 80px;
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 60px;
+      max-width: 1200px;
+      margin: 0 auto;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .hero-text .badge {
+      display: inline-block;
+      background: rgba(233, 69, 96, 0.2);
+      border: 1px solid var(--red);
+      color: var(--red);
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 20px;
+    }
+    .hero-text h1 {
+      font-size: 48px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 12px;
+    }
+    .hero-text h1 span { color: var(--red); }
+    .hero-text .subtitle {
+      font-size: 20px;
+      opacity: 0.85;
+      margin-bottom: 30px;
+      line-height: 1.5;
+    }
+    .event-meta {
+      display: flex;
+      gap: 30px;
+      margin-bottom: 40px;
+      flex-wrap: wrap;
+    }
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+    }
+    .meta-item .icon { font-size: 20px; }
+    .speakers {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .speaker-avatars { display: flex; }
+    .speaker-avatars .avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--red);
+      border: 2px solid white;
+      margin-left: -8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .speaker-avatars .avatar:first-child { margin-left: 0; }
+
+    /* FORM */
+    .form-card {
+      background: white;
+      border-radius: 16px;
+      padding: 36px;
+      color: var(--text);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .form-card h2 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--dark);
+    }
+    .form-card p { font-size: 14px; color: #666; margin-bottom: 24px; }
+    .spots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff8f0;
+      border: 1px solid #ffd9b3;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: #b85c00;
+      font-weight: 600;
+    }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #444;
+      margin-bottom: 6px;
+    }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border-color 0.2s;
+      outline: none;
+      font-family: inherit;
+    }
+    .form-group input:focus, .form-group select:focus {
+      border-color: var(--navy);
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .sessions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .session-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.2s;
+    }
+    .session-check:hover { border-color: var(--navy); background: #f0f4ff; }
+    .session-check input { width: auto; }
+
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      background: var(--red);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 8px;
+    }
+    .btn-submit:hover { background: #c73652; transform: translateY(-1px); }
+    .btn-submit:active { transform: translateY(0); }
+    .btn-submit:disabled { background: #ccc; cursor: not-allowed; transform: none; }
+
+    .form-footer {
+      text-align: center;
+      margin-top: 12px;
+      font-size: 12px;
+      color: #888;
+    }
+
+    /* SUCCESS */
+    .success-state {
+      display: none;
+      text-align: center;
+      padding: 20px;
+    }
+    .success-icon { font-size: 56px; margin-bottom: 16px; }
+    .success-state h3 { font-size: 20px; color: var(--dark); margin-bottom: 8px; }
+    .success-state p { color: #666; font-size: 14px; }
+
+    /* STATS */
+    .stats-section {
+      background: var(--dark);
+      color: white;
+      padding: 60px 40px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 30px;
+      max-width: 1000px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .stat-item h3 {
+      font-size: 42px;
+      font-weight: 800;
+      color: var(--red);
+    }
+    .stat-item p { font-size: 14px; opacity: 0.8; margin-top: 6px; }
+
+    /* AGENDA */
+    .section {
+      padding: 80px 40px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .section-title {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+    .section-title h2 { font-size: 34px; font-weight: 800; color: var(--dark); }
+    .section-title p { color: #666; margin-top: 8px; font-size: 16px; }
+
+    .agenda-list { list-style: none; }
+    .agenda-item {
+      display: flex;
+      gap: 20px;
+      padding: 20px 0;
+      border-bottom: 1px solid #e2e8f0;
+      align-items: flex-start;
+    }
+    .agenda-time {
+      min-width: 70px;
+      font-weight: 700;
+      color: var(--red);
+      font-size: 14px;
+    }
+    .agenda-content h4 { font-size: 16px; font-weight: 700; color: var(--dark); }
+    .agenda-content p { font-size: 14px; color: #666; margin-top: 3px; }
+    .agenda-tag {
+      display: inline-block;
+      background: #e8f4fd;
+      color: var(--navy);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-top: 5px;
+    }
+
+    /* WHO SHOULD ATTEND */
+    .audience-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .audience-card {
+      background: var(--gray);
+      border-radius: 12px;
+      padding: 24px;
+      border-left: 4px solid var(--red);
+    }
+    .audience-card h4 { font-weight: 700; color: var(--dark); margin-bottom: 6px; }
+    .audience-card p { font-size: 14px; color: #555; }
+
+    /* FOOTER */
+    footer {
+      background: var(--dark);
+      color: #aaa;
+      text-align: center;
+      padding: 40px 20px;
+      font-size: 13px;
+    }
+    footer a { color: var(--red); text-decoration: none; }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: #1a4a2e;
+      color: white;
+      padding: 14px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      z-index: 999;
+      display: none;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+    .toast.error { background: #4a1a1a; }
+
+    @media (max-width: 768px) {
+      .hero { grid-template-columns: 1fr; padding: 100px 20px 40px; gap: 40px; }
+      .hero-text h1 { font-size: 32px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .audience-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .sessions { grid-template-columns: 1fr; }
+      nav { padding: 14px 20px; }
+      nav a { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Vigil<span>.AI</span></div>
+  <div>
+    <a href="#agenda">Agenda</a>
+    <a href="#quem-participa">Quem Participa</a>
+    <a href="#inscricao">Inscreva-se</a>
+    <a href="/dashboard" style="color: #e94560;">Dashboard</a>
+  </div>
+</nav>
+
+<!-- HERO + FORM -->
+<div style="background: linear-gradient(135deg, #16213e 0%, #0f3460 100%); padding-top: 0;">
+  <div class="hero">
+    <div class="hero-text">
+      <div class="badge">⚡ Evento Exclusivo • 120 vagas</div>
+      <h1>Vigil Summit<br><span>Segurança para</span><br>a Era da IA</h1>
+      <p class="subtitle">O evento para CISOs, CTOs e líderes de segurança que precisam entender como a IA está mudando as regras do jogo — e como se defender.</p>
+      <div class="event-meta">
+        <div class="meta-item"><span class="icon">📅</span><div><strong style="color:white">15 de Julho, 2026</strong><br><span style="opacity:0.7;font-size:13px">Quarta-feira</span></div></div>
+        <div class="meta-item"><span class="icon">📍</span><div><strong style="color:white">Hotel Unique</strong><br><span style="opacity:0.7;font-size:13px">São Paulo – SP</span></div></div>
+        <div class="meta-item"><span class="icon">👥</span><div><strong style="color:white">120 participantes</strong><br><span style="opacity:0.7;font-size:13px">Capacidade limitada</span></div></div>
+      </div>
+      <div class="speakers">
+        <div class="speaker-avatars">
+          <div class="avatar">RC</div>
+          <div class="avatar" style="background:#0f9b8e">AM</div>
+          <div class="avatar" style="background:#7c3aed">PF</div>
+          <div class="avatar" style="background:#b45309">+</div>
+        </div>
+        <span style="opacity:0.8;font-size:14px;margin-left:12px">CISOs e CTOs de empresas líderes como palestrantes</span>
+      </div>
+    </div>
+
+    <!-- REGISTRATION FORM -->
+    <div class="form-card" id="inscricao">
+      <div class="form-content">
+        <h2>Reserve sua vaga agora</h2>
+        <p>Evento gratuito por convite. Vagas limitadas para executivos de segurança.</p>
+        <div class="spots">🔥 Apenas <span id="spots-counter">43</span> vagas restantes</div>
+
+        <form id="registration-form" onsubmit="handleSubmit(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Nome completo *</label>
+              <input type="text" name="name" required placeholder="João Silva" />
+            </div>
+            <div class="form-group">
+              <label>Email corporativo *</label>
+              <input type="email" name="email" required placeholder="joao@empresa.com" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Empresa *</label>
+              <input type="text" name="company" required placeholder="Nome da empresa" />
+            </div>
+            <div class="form-group">
+              <label>Cargo *</label>
+              <input type="text" name="role" required placeholder="CISO / CTO / Diretor" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>WhatsApp / Telefone</label>
+            <input type="tel" name="phone" placeholder="+55 11 99999-9999" />
+          </div>
+          <div class="form-group">
+            <label>LinkedIn (opcional)</label>
+            <input type="url" name="linkedin_url" placeholder="https://linkedin.com/in/seu-perfil" />
+          </div>
+          <div class="form-group">
+            <label>Sessões de maior interesse</label>
+            <div class="sessions">
+              <label class="session-check">
+                <input type="checkbox" name="sessions" value="painel_cisos"> Painel CISOs
+              </label>
+              <label class="session-check">
+                <input type="checkbox" name="sessions" value="demo_live"> Demo ao vivo
+              </label>
+              <label class="session-check">
+                <input type="checkbox" name="sessions" value="workshop"> Workshop prático
+              </label>
+              <label class="session-check">
+                <input type="checkbox" name="sessions" value="mesa_redonda"> Mesa redonda setorial
+              </label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Acompanhante (opcional)</label>
+            <input type="text" name="companion_name" placeholder="Nome do acompanhante" />
+          </div>
+
+          <button type="submit" class="btn-submit" id="submit-btn">
+            Garantir minha vaga →
+          </button>
+          <div class="form-footer">
+            🔒 Seus dados são protegidos conforme a LGPD. Não enviamos spam.
+          </div>
+        </form>
+      </div>
+
+      <div class="success-state" id="success-state">
+        <div class="success-icon">🎉</div>
+        <h3>Inscrição confirmada!</h3>
+        <p>Verifique seu email. Em breve você receberá a confirmação com todos os detalhes do evento.</p>
+        <p style="margin-top:12px;font-size:13px;color:#888">Nosso agente já está preparando uma experiência personalizada para você.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-section">
+  <div class="stats-grid">
+    <div class="stat-item">
+      <h3>120</h3>
+      <p>Executivos de segurança</p>
+    </div>
+    <div class="stat-item">
+      <h3>8+</h3>
+      <p>Speakers e painelistas</p>
+    </div>
+    <div class="stat-item">
+      <h3>6</h3>
+      <p>Horas de conteúdo</p>
+    </div>
+    <div class="stat-item">
+      <h3>4</h3>
+      <p>Setores representados</p>
+    </div>
+  </div>
+</div>
+
+<!-- AGENDA -->
+<section id="agenda">
+  <div class="section">
+    <div class="section-title">
+      <h2>Agenda do dia</h2>
+      <p>Um dia completo de conteúdo estratégico, demos e networking de alto nível</p>
+    </div>
+    <ul class="agenda-list">
+      <li class="agenda-item">
+        <span class="agenda-time">08:30</span>
+        <div class="agenda-content">
+          <h4>Credenciamento e café de boas-vindas</h4>
+          <p>Networking inicial com outros executivos de segurança</p>
+        </div>
+      </li>
+      <li class="agenda-item">
+        <span class="agenda-time">09:00</span>
+        <div class="agenda-content">
+          <h4>Abertura: A nova superfície de ataque na Era da IA</h4>
+          <p>Como modelos de linguagem, deepfakes e automação estão criando vetores de ataque sem precedentes</p>
+          <span class="agenda-tag">Keynote</span>
+        </div>
+      </li>
+      <li class="agenda-item">
+        <span class="agenda-time">09:30</span>
+        <div class="agenda-content">
+          <h4>Painel: CISOs em Foco — Liderança em Tempos de IA</h4>
+          <p>CISOs de instituições financeiras, saúde e manufatura debatem como estão adaptando suas estratégias</p>
+          <span class="agenda-tag">Painel Executivo</span>
+        </div>
+      </li>
+      <li class="agenda-item">
+        <span class="agenda-time">11:00</span>
+        <div class="agenda-content">
+          <h4>Demo ao Vivo: Vigil.AI em Ação</h4>
+          <p>Detecção e resposta em tempo real: do alerta à remediação automatizada em menos de 60 segundos</p>
+          <span class="agenda-tag">Demo</span>
+        </div>
+      </li>
+      <li class="agenda-item">
+        <span class="agenda-time">13:30</span>
+        <div class="agenda-content">
+          <h4>Workshop: Construindo sua Postura de Segurança para 2026</h4>
+          <p>Avaliação prática de gaps de segurança com metodologia da Vigil.AI</p>
+          <span class="agenda-tag">Workshop</span>
+        </div>
+      </li>
+      <li class="agenda-item">
+        <span class="agenda-time">14:30</span>
+        <div class="agenda-content">
+          <h4>Mesas Redondas por Setor</h4>
+          <p>Financeiro · Saúde · Manufatura · Governo — Desafios específicos de cada vertical</p>
+          <span class="agenda-tag">Setorial</span>
+        </div>
+      </li>
+      <li class="agenda-item">
+        <span class="agenda-time">17:00</span>
+        <div class="agenda-content">
+          <h4>Cocktail & Reuniões One-on-One</h4>
+          <p>Acesso direto a especialistas Vigil.AI para conversas estratégicas</p>
+          <span class="agenda-tag">Networking</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- WHO SHOULD ATTEND -->
+<section id="quem-participa" style="background: #f8f9fa; padding: 80px 0;">
+  <div class="section">
+    <div class="section-title">
+      <h2>Para quem é este evento</h2>
+      <p>Exclusivo para líderes de segurança e TI de empresas com 200+ funcionários</p>
+    </div>
+    <div class="audience-grid">
+      <div class="audience-card">
+        <h4>🔐 CISOs e CSOs</h4>
+        <p>Responsáveis pela estratégia de segurança e gestão de risco corporativo</p>
+      </div>
+      <div class="audience-card">
+        <h4>💻 CTOs e Diretores de TI</h4>
+        <p>Líderes de tecnologia que precisam equilibrar inovação e segurança</p>
+      </div>
+      <div class="audience-card">
+        <h4>📋 Gestores de Risco e Compliance</h4>
+        <p>Profissionais focados em LGPD, ISO 27001, SOC 2 e regulatórios setoriais</p>
+      </div>
+      <div class="audience-card">
+        <h4>🏭 Gerentes de Segurança da Informação</h4>
+        <p>Times operacionais que gerenciam SOC, SIEM e resposta a incidentes</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p><strong style="color:white">Vigil Summit 2026</strong> — Produzido pela <a href="#">Vigil.AI</a></p>
+  <p style="margin-top:8px">Hotel Unique, São Paulo · 15 de Julho de 2026</p>
+  <p style="margin-top:12px;font-size:11px">Ao se inscrever, você concorda com nossa <a href="#">Política de Privacidade</a> conforme a LGPD.</p>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // Animate spots counter
+  let spots = 43;
+  setInterval(() => {
+    if (spots > 38 && Math.random() > 0.95) {
+      spots--;
+      document.getElementById('spots-counter').textContent = spots;
+    }
+  }, 8000);
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    const form = e.target;
+    const btn = document.getElementById('submit-btn');
+
+    btn.disabled = true;
+    btn.textContent = 'Processando...';
+
+    const sessions = Array.from(form.querySelectorAll('input[name="sessions"]:checked'))
+      .map(cb => cb.value);
+
+    const payload = {
+      name: form.name.value,
+      email: form.email.value,
+      company: form.company.value,
+      role: form.role.value,
+      phone: form.phone.value || null,
+      linkedin_url: form.linkedin_url.value || null,
+      companion_name: form.companion_name.value || null,
+      session_interests: sessions.length > 0 ? sessions : null,
+      utm_source: new URLSearchParams(window.location.search).get('utm_source'),
+      utm_medium: new URLSearchParams(window.location.search).get('utm_medium'),
+      utm_campaign: new URLSearchParams(window.location.search).get('utm_campaign'),
+    };
+
+    try {
+      const res = await fetch('/api/leads/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (res.ok) {
+        document.querySelector('.form-content').style.display = 'none';
+        document.getElementById('success-state').style.display = 'block';
+        showToast('✓ Inscrição realizada! Verifique seu email.', false);
+      } else {
+        const err = await res.json();
+        if (res.status === 409) {
+          showToast('Este email já está cadastrado!', true);
+        } else {
+          showToast('Erro ao processar inscrição. Tente novamente.', true);
+        }
+        btn.disabled = false;
+        btn.textContent = 'Garantir minha vaga →';
+      }
+    } catch (err) {
+      showToast('Erro de conexão. Verifique sua internet.', true);
+      btn.disabled = false;
+      btn.textContent = 'Garantir minha vaga →';
+    }
+  }
+
+  function showToast(msg, isError) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast' + (isError ? ' error' : '');
+    t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 4000);
+  }
+</script>
+</body>
+</html>

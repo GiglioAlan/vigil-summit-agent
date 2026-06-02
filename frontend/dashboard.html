@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vigil Summit — Painel de Monitoramento</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy: #0f3460; --dark: #16213e; --red: #e94560;
+      --green: #0f9b8e; --sidebar: #1a2744;
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+           background: #0d1117; color: #e6edf3; display: flex; min-height: 100vh; }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 220px; background: var(--sidebar); padding: 24px 0;
+      display: flex; flex-direction: column; position: fixed; height: 100vh;
+      border-right: 1px solid #21262d;
+    }
+    .sidebar-logo { padding: 0 20px 24px; border-bottom: 1px solid #21262d; }
+    .sidebar-logo h1 { font-size: 18px; font-weight: 700; color: white; }
+    .sidebar-logo span { color: var(--red); }
+    .sidebar-logo p { font-size: 11px; color: #7d8590; margin-top: 2px; }
+    .sidebar nav { padding: 12px 0; }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 20px; color: #7d8590; cursor: pointer;
+      font-size: 14px; transition: all 0.2s; text-decoration: none;
+    }
+    .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.07); color: white; }
+    .nav-item .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+    .sidebar-bottom { margin-top: auto; padding: 16px 20px; }
+    .agent-status {
+      background: rgba(15,155,142,0.15); border: 1px solid var(--green);
+      border-radius: 8px; padding: 10px 12px; font-size: 12px; color: var(--green);
+    }
+    .agent-status .pulse {
+      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--green); margin-right: 6px;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; } 50% { opacity: 0.3; }
+    }
+
+    /* MAIN */
+    .main { margin-left: 220px; flex: 1; padding: 24px 32px; }
+    .top-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 28px;
+    }
+    .top-bar h2 { font-size: 22px; font-weight: 700; }
+    .top-bar .event-info { font-size: 13px; color: #7d8590; }
+    .countdown { color: var(--red); font-weight: 600; }
+
+    /* LOGIN MODAL */
+    .login-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+      display: flex; align-items: center; justify-content: center; z-index: 999;
+    }
+    .login-card {
+      background: var(--sidebar); padding: 40px; border-radius: 16px;
+      width: 360px; border: 1px solid #21262d;
+    }
+    .login-card h2 { margin-bottom: 6px; }
+    .login-card p { color: #7d8590; font-size: 13px; margin-bottom: 24px; }
+    .login-card input {
+      width: 100%; padding: 10px 14px; border: 1.5px solid #21262d;
+      border-radius: 8px; background: #0d1117; color: white;
+      font-size: 14px; margin-bottom: 12px; outline: none;
+    }
+    .login-card input:focus { border-color: var(--navy); }
+    .login-card button {
+      width: 100%; padding: 12px; background: var(--red); color: white;
+      border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    .login-error { color: #e94560; font-size: 13px; margin-top: 8px; }
+
+    /* STAT CARDS */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+    .stat-card {
+      background: var(--sidebar); border-radius: 12px; padding: 20px;
+      border: 1px solid #21262d;
+    }
+    .stat-card .label { font-size: 12px; color: #7d8590; text-transform: uppercase;
+                        letter-spacing: 0.5px; margin-bottom: 8px; }
+    .stat-card .value { font-size: 32px; font-weight: 800; }
+    .stat-card .sub { font-size: 12px; color: #7d8590; margin-top: 4px; }
+    .stat-card.highlight { border-color: var(--red); }
+    .stat-card.green { border-color: var(--green); }
+    .green-val { color: var(--green) !important; }
+
+    /* FUNNEL */
+    .section-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+    .card { background: var(--sidebar); border-radius: 12px; padding: 20px; border: 1px solid #21262d; }
+    .card-title { font-size: 14px; font-weight: 600; margin-bottom: 16px; color: #e6edf3; }
+
+    .funnel-bar { margin-bottom: 14px; }
+    .funnel-bar .bar-label {
+      display: flex; justify-content: space-between;
+      font-size: 13px; margin-bottom: 5px; color: #c9d1d9;
+    }
+    .funnel-bar .bar-track {
+      background: #21262d; border-radius: 4px; height: 8px; overflow: hidden;
+    }
+    .funnel-bar .bar-fill {
+      height: 100%; border-radius: 4px; background: var(--red); transition: width 0.8s ease;
+    }
+    .bar-fill.green { background: var(--green); }
+    .bar-fill.blue { background: #1f6feb; }
+
+    /* LEADS TABLE */
+    .leads-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .leads-table th { color: #7d8590; font-weight: 600; text-align: left;
+                      padding: 8px 12px; border-bottom: 1px solid #21262d; font-size: 11px;
+                      text-transform: uppercase; letter-spacing: 0.5px; }
+    .leads-table td { padding: 12px; border-bottom: 1px solid #0d1117; }
+    .leads-table tr:hover td { background: rgba(255,255,255,0.03); }
+
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600;
+    }
+    .status-registered { background: rgba(30,100,200,0.2); color: #58a6ff; }
+    .status-enriched { background: rgba(100,80,200,0.2); color: #a78bfa; }
+    .status-confirmed { background: rgba(0,180,0,0.15); color: #3fb950; }
+    .status-attended { background: rgba(15,155,142,0.15); color: #0f9b8e; }
+    .status-follow_up { background: rgba(255,180,0,0.15); color: #e3b341; }
+    .status-meeting_scheduled { background: rgba(233,69,96,0.15); color: #e94560; }
+    .status-cold { background: rgba(100,100,100,0.2); color: #8b949e; }
+
+    .industry-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+
+    /* CHAT */
+    .chat-container { display: flex; flex-direction: column; height: 400px; }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 12px; background: #0d1117;
+                     border-radius: 8px; margin-bottom: 12px; }
+    .chat-msg { margin-bottom: 12px; }
+    .chat-msg.user .bubble {
+      background: var(--navy); border-radius: 8px 8px 2px 8px;
+      padding: 10px 14px; max-width: 80%; margin-left: auto; font-size: 13px;
+    }
+    .chat-msg.agent .bubble {
+      background: #21262d; border-radius: 8px 8px 8px 2px;
+      padding: 10px 14px; max-width: 85%; font-size: 13px; line-height: 1.5;
+    }
+    .chat-msg .sender { font-size: 11px; color: #7d8590; margin-bottom: 3px; }
+    .chat-msg.user .sender { text-align: right; }
+    .chat-input-row { display: flex; gap: 8px; }
+    .chat-input {
+      flex: 1; padding: 10px 14px; background: #0d1117; border: 1.5px solid #21262d;
+      border-radius: 8px; color: white; font-size: 13px; outline: none;
+    }
+    .chat-input:focus { border-color: var(--navy); }
+    .chat-send {
+      padding: 10px 18px; background: var(--red); color: white; border: none;
+      border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600;
+    }
+    .chat-send:disabled { background: #333; cursor: not-allowed; }
+
+    .loading-dots span { animation: blink 1.2s infinite; }
+    .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes blink { 0%, 80%, 100% { opacity: 0; } 40% { opacity: 1; } }
+
+    /* REFRESH BTN */
+    .refresh-btn {
+      padding: 7px 14px; background: #21262d; color: #c9d1d9;
+      border: 1px solid #30363d; border-radius: 6px; cursor: pointer;
+      font-size: 13px;
+    }
+    .refresh-btn:hover { background: #30363d; }
+
+    @media (max-width: 900px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .section-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN MODAL -->
+<div class="login-overlay" id="login-overlay">
+  <div class="login-card">
+    <h2>Painel Vigil Summit</h2>
+    <p>Acesso restrito à equipe Vigil.AI / Pareto</p>
+    <input type="password" id="password-input" placeholder="Senha de acesso"
+           onkeydown="if(event.key==='Enter') doLogin()" />
+    <button onclick="doLogin()">Entrar</button>
+    <div class="login-error" id="login-error"></div>
+    <p style="margin-top:16px;font-size:11px;color:#555">Demo: senha <strong style="color:#888">vigil2026</strong></p>
+  </div>
+</div>
+
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <h1>Vigil<span>.AI</span></h1>
+    <p>Summit Control Panel</p>
+  </div>
+  <nav>
+    <a class="nav-item active" onclick="showSection('overview')">
+      <div class="dot"></div> Visão Geral
+    </a>
+    <a class="nav-item" onclick="showSection('leads')">
+      <div class="dot" style="background:#58a6ff"></div> Leads
+    </a>
+    <a class="nav-item" onclick="showSection('agent')">
+      <div class="dot" style="background:#a78bfa"></div> Agente IA
+    </a>
+    <a class="nav-item" onclick="showSection('comms')">
+      <div class="dot" style="background:#e3b341"></div> Comunicações
+    </a>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="agent-status">
+      <span class="pulse"></span> Agente ativo
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="top-bar">
+    <div>
+      <h2 id="section-title">Visão Geral do Funil</h2>
+      <div class="event-info">Vigil Summit · 15 Jul 2026 · <span class="countdown" id="countdown"></span></div>
+    </div>
+    <button class="refresh-btn" onclick="loadDashboard()">↻ Atualizar</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div id="section-overview">
+    <div class="stats-grid">
+      <div class="stat-card highlight">
+        <div class="label">Total Inscritos</div>
+        <div class="value" id="stat-total">—</div>
+        <div class="sub" id="stat-capacity">de 120 vagas</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Confirmados</div>
+        <div class="value" id="stat-confirmed">—</div>
+        <div class="sub" id="stat-conf-rate">taxa de confirmação</div>
+      </div>
+      <div class="stat-card green">
+        <div class="label">Reuniões Agendadas</div>
+        <div class="value green-val" id="stat-meetings">—</div>
+        <div class="sub" id="stat-conv-rate">taxa de conversão</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Taxa de Abertura</div>
+        <div class="value" id="stat-open-rate">—</div>
+        <div class="sub" id="stat-emails">emails enviados</div>
+      </div>
+    </div>
+
+    <div class="section-grid">
+      <div class="card">
+        <div class="card-title">Funil de Conversão</div>
+        <div id="funnel-bars"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Por Setor</div>
+        <div id="industry-chart"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Leads Recentes</div>
+      <table class="leads-table">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Empresa</th>
+            <th>Cargo</th>
+            <th>Setor</th>
+            <th>Status</th>
+            <th>Score</th>
+            <th>Inscrito</th>
+          </tr>
+        </thead>
+        <tbody id="recent-leads-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- LEADS -->
+  <div id="section-leads" style="display:none">
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex;gap:12px;align-items:center">
+        <input type="text" id="search-leads" placeholder="Buscar por nome, email ou empresa..."
+               style="flex:1;padding:8px 12px;background:#0d1117;border:1.5px solid #21262d;
+                      border-radius:6px;color:white;font-size:13px;outline:none"
+               oninput="filterLeads()" />
+        <select id="filter-status" onchange="filterLeads()"
+                style="padding:8px 12px;background:#0d1117;border:1.5px solid #21262d;
+                       border-radius:6px;color:#c9d1d9;font-size:13px">
+          <option value="">Todos os status</option>
+          <option value="registered">Registrado</option>
+          <option value="enriched">Enriquecido</option>
+          <option value="confirmed">Confirmado</option>
+          <option value="attended">Presente</option>
+          <option value="follow_up">Follow-up</option>
+          <option value="meeting_scheduled">Reunião Agendada</option>
+        </select>
+      </div>
+    </div>
+    <div class="card">
+      <table class="leads-table">
+        <thead>
+          <tr>
+            <th>Nome</th><th>Email</th><th>Empresa</th><th>Cargo</th>
+            <th>Setor</th><th>Tamanho</th><th>Status</th><th>Score</th><th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="all-leads-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- AGENT CHAT -->
+  <div id="section-agent" style="display:none">
+    <div class="section-grid">
+      <div class="card" style="grid-column:1/-1">
+        <div class="card-title">Chat com o Agente Vigil</div>
+        <div class="chat-container">
+          <div class="chat-messages" id="chat-messages">
+            <div class="chat-msg agent">
+              <div class="sender">🤖 Agente Vigil</div>
+              <div class="bubble">Olá! Sou o agente de engajamento do Vigil Summit. Posso ajudar com informações sobre leads, disparar comunicações, enriquecer perfis ou responder perguntas sobre o funil. Como posso ajudar?</div>
+            </div>
+          </div>
+          <div class="chat-input-row">
+            <input class="chat-input" id="chat-input" placeholder="Pergunte algo... ex: 'Quais leads não confirmaram presença?' ou 'Enriqueça o lead [id]'"
+                   onkeydown="if(event.key==='Enter') sendChat()" />
+            <button class="chat-send" id="chat-send-btn" onclick="sendChat()">Enviar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="section-grid">
+      <div class="card">
+        <div class="card-title">Simular Demo</div>
+        <p style="font-size:13px;color:#7d8590;margin-bottom:16px">Cria um lead sintético e executa o fluxo completo do agente</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+          <button onclick="runDemo('ciso_banking')" style="padding:10px;background:#21262d;color:#c9d1d9;border:1px solid #30363d;border-radius:6px;cursor:pointer;font-size:12px">
+            🏦 CISO Bancário
+          </button>
+          <button onclick="runDemo('cto_health')" style="padding:10px;background:#21262d;color:#c9d1d9;border:1px solid #30363d;border-radius:6px;cursor:pointer;font-size:12px">
+            🏥 CTO Saúde
+          </button>
+          <button onclick="runDemo('director_manufacturing')" style="padding:10px;background:#21262d;color:#c9d1d9;border:1px solid #30363d;border-radius:6px;cursor:pointer;font-size:12px">
+            🏭 Diretor Manufatura
+          </button>
+          <button onclick="runDemo('manager_retail')" style="padding:10px;background:#21262d;color:#c9d1d9;border:1px solid #30363d;border-radius:6px;cursor:pointer;font-size:12px">
+            🛒 Gerente Varejo
+          </button>
+        </div>
+        <div id="demo-result" style="font-size:12px;color:#7d8590"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Logs do Agente</div>
+        <div id="agent-logs" style="font-size:12px;color:#7d8590;max-height:200px;overflow-y:auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMMUNICATIONS -->
+  <div id="section-comms" style="display:none">
+    <div class="card">
+      <div class="card-title">Timeline de Comunicações (últimos 7 dias)</div>
+      <table class="leads-table">
+        <thead>
+          <tr><th>Tipo</th><th>Lead</th><th>Assunto</th><th>Canal</th><th>Status</th><th>Enviado</th></tr>
+        </thead>
+        <tbody id="comms-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  let auth = '';
+  let allLeads = [];
+
+  function doLogin() {
+    const pwd = document.getElementById('password-input').value;
+    auth = pwd;
+    document.getElementById('login-error').textContent = '';
+
+    fetch('/api/dashboard/stats', {
+      headers: { 'X-Dashboard-Password': auth }
+    }).then(r => {
+      if (r.ok) {
+        document.getElementById('login-overlay').style.display = 'none';
+        loadDashboard();
+        updateCountdown();
+        setInterval(updateCountdown, 60000);
+        setInterval(loadDashboard, 60000);
+      } else {
+        document.getElementById('login-error').textContent = 'Senha incorreta';
+        auth = '';
+      }
+    });
+  }
+
+  function updateCountdown() {
+    const event = new Date('2026-07-15T09:00:00');
+    const now = new Date();
+    const diff = event - now;
+    if (diff <= 0) {
+      document.getElementById('countdown').textContent = 'Evento em andamento!';
+      return;
+    }
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    document.getElementById('countdown').textContent = `${days} dias para o evento`;
+  }
+
+  async function loadDashboard() {
+    try {
+      const [stats, funnel, recent, industry] = await Promise.all([
+        fetch('/api/dashboard/stats', { headers: { 'X-Dashboard-Password': auth } }).then(r => r.json()),
+        fetch('/api/dashboard/funnel', { headers: { 'X-Dashboard-Password': auth } }).then(r => r.json()),
+        fetch('/api/dashboard/leads/recent?limit=10', { headers: { 'X-Dashboard-Password': auth } }).then(r => r.json()),
+        fetch('/api/dashboard/industry-breakdown', { headers: { 'X-Dashboard-Password': auth } }).then(r => r.json()),
+      ]);
+
+      document.getElementById('stat-total').textContent = stats.total_leads;
+      document.getElementById('stat-capacity').textContent = `${stats.capacity_used}% das vagas`;
+      document.getElementById('stat-confirmed').textContent = stats.confirmed_count;
+      document.getElementById('stat-conf-rate').textContent = `${stats.confirmation_rate}% de confirmação`;
+      document.getElementById('stat-meetings').textContent = stats.meetings_scheduled;
+      document.getElementById('stat-conv-rate').textContent = `${stats.conversion_rate}% de conversão`;
+      document.getElementById('stat-open-rate').textContent = `${stats.email_open_rate}%`;
+      document.getElementById('stat-emails').textContent = `${stats.emails_sent} enviados`;
+
+      // Funnel bars
+      const total = stats.total_leads || 1;
+      const funnelData = funnel.funnel || [];
+      document.getElementById('funnel-bars').innerHTML = funnelData.map((s, i) => {
+        const pct = Math.round((s.count / total) * 100);
+        const colors = ['', 'blue', 'blue', 'green', 'green'];
+        return `<div class="funnel-bar">
+          <div class="bar-label"><span>${s.name}</span><span>${s.count} (${pct}%)</span></div>
+          <div class="bar-track"><div class="bar-fill ${colors[i]}" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join('');
+
+      // Industry chart
+      const industryColors = ['#e94560','#0f9b8e','#1f6feb','#e3b341','#a78bfa','#58a6ff'];
+      document.getElementById('industry-chart').innerHTML = industry.map((item, i) => {
+        const pct = Math.round((item.count / total) * 100);
+        return `<div class="funnel-bar">
+          <div class="bar-label"><span>${item.industry || 'Não definido'}</span><span>${item.count}</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${industryColors[i % 6]}"></div></div>
+        </div>`;
+      }).join('') || '<p style="color:#555;font-size:13px">Dados de enriquecimento pendentes</p>';
+
+      // Recent leads table
+      document.getElementById('recent-leads-tbody').innerHTML = recent.map(l => `
+        <tr>
+          <td>${l.name}</td>
+          <td>${l.company || '—'}</td>
+          <td style="color:#7d8590">${l.role || '—'}</td>
+          <td>${l.industry ? `<span class="industry-dot" style="background:${industryColor(l.industry)}"></span>${l.industry}` : '—'}</td>
+          <td><span class="status-badge status-${l.status}">${statusLabel(l.status)}</span></td>
+          <td><div style="width:${l.engagement_score}%;height:4px;background:#e94560;border-radius:2px;min-width:4px"></div>${l.engagement_score}</td>
+          <td style="color:#7d8590">${formatDate(l.registered_at)}</td>
+        </tr>
+      `).join('');
+
+    } catch(e) { console.error('Dashboard load error:', e); }
+  }
+
+  async function loadAllLeads() {
+    try {
+      const r = await fetch('/api/leads/?page_size=100', { headers: { 'X-Dashboard-Password': auth } });
+      allLeads = await r.json();
+      renderLeadsTable(allLeads);
+    } catch(e) {}
+  }
+
+  function renderLeadsTable(leads) {
+    document.getElementById('all-leads-tbody').innerHTML = leads.map(l => `
+      <tr>
+        <td>${l.name}</td>
+        <td style="color:#7d8590;font-size:12px">${l.email}</td>
+        <td>${l.company || '—'}</td>
+        <td style="color:#7d8590">${l.role || '—'}</td>
+        <td>${l.industry || '—'}</td>
+        <td>${l.company_size || '—'}</td>
+        <td><span class="status-badge status-${l.status}">${statusLabel(l.status)}</span></td>
+        <td>${l.engagement_score}</td>
+        <td>
+          <button onclick="triggerEnrich('${l.id}')"
+                  style="padding:4px 8px;background:#21262d;color:#c9d1d9;border:1px solid #30363d;border-radius:4px;cursor:pointer;font-size:11px">
+            Enriquecer
+          </button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function filterLeads() {
+    const search = document.getElementById('search-leads').value.toLowerCase();
+    const status = document.getElementById('filter-status').value;
+    const filtered = allLeads.filter(l =>
+      (!search || l.name.toLowerCase().includes(search) ||
+       (l.email || '').toLowerCase().includes(search) ||
+       (l.company || '').toLowerCase().includes(search)) &&
+      (!status || l.status === status)
+    );
+    renderLeadsTable(filtered);
+  }
+
+  async function loadCommsTimeline() {
+    try {
+      const r = await fetch('/api/dashboard/communications/timeline', {
+        headers: { 'X-Dashboard-Password': auth }
+      });
+      const comms = await r.json();
+      document.getElementById('comms-tbody').innerHTML = comms.map(c => `
+        <tr>
+          <td style="color:#a78bfa">${c.type || '—'}</td>
+          <td style="color:#7d8590;font-size:11px">${c.lead_id.slice(0,8)}...</td>
+          <td>${c.subject || '—'}</td>
+          <td>${c.channel}</td>
+          <td><span class="status-badge status-${c.status}">${c.status}</span></td>
+          <td style="color:#7d8590">${c.sent_at ? formatDate(c.sent_at) : '—'}</td>
+        </tr>
+      `).join('');
+    } catch(e) {}
+  }
+
+  async function loadAgentLogs() {
+    try {
+      const r = await fetch('/api/dashboard/agent/logs?limit=10', {
+        headers: { 'X-Dashboard-Password': auth }
+      });
+      const logs = await r.json();
+      document.getElementById('agent-logs').innerHTML = logs.map(l => `
+        <div style="margin-bottom:10px;padding:8px;background:#0d1117;border-radius:6px">
+          <div style="color:#c9d1d9;font-weight:600">${l.action}</div>
+          <div style="margin-top:3px">Ferramentas: ${(l.tools_used || []).join(', ') || 'nenhuma'}</div>
+          <div>Tokens: ${l.tokens_used || 0} · ${formatDate(l.created_at)}</div>
+        </div>
+      `).join('') || '<p>Nenhum log ainda</p>';
+    } catch(e) {}
+  }
+
+  async function sendChat() {
+    const input = document.getElementById('chat-input');
+    const msg = input.value.trim();
+    if (!msg) return;
+
+    input.value = '';
+    document.getElementById('chat-send-btn').disabled = true;
+
+    appendChat('user', msg);
+    appendChat('agent', '<div class="loading-dots"><span>●</span><span>●</span><span>●</span></div>', true);
+
+    try {
+      const r = await fetch('/api/agent/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Dashboard-Password': auth },
+        body: JSON.stringify({ message: msg })
+      });
+      if (!r.ok) {
+        const txt = await r.text();
+        removeLoading();
+        appendChat('agent', 'Erro ' + r.status + ': ' + txt);
+        document.getElementById('chat-send-btn').disabled = false;
+        return;
+      }
+      const data = await r.json();
+      removeLoading();
+      appendChat('agent', data.response || 'Sem resposta');
+    } catch(e) {
+      removeLoading();
+      appendChat('agent', 'Erro ao contatar o agente: ' + e.message);
+    }
+
+    document.getElementById('chat-send-btn').disabled = false;
+  }
+
+  function appendChat(role, content, isLoading = false) {
+    const msgs = document.getElementById('chat-messages');
+    const div = document.createElement('div');
+    div.className = `chat-msg ${role}` + (isLoading ? ' loading-msg' : '');
+    div.innerHTML = `
+      <div class="sender">${role === 'user' ? '👤 Você' : '🤖 Agente Vigil'}</div>
+      <div class="bubble">${content}</div>
+    `;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function removeLoading() {
+    const loading = document.querySelector('.loading-msg');
+    if (loading) loading.remove();
+  }
+
+  async function runDemo(persona) {
+    const div = document.getElementById('demo-result');
+    div.textContent = `Executando demo "${persona}"...`;
+    try {
+      const r = await fetch(`/api/agent/demo/simulate?persona=${persona}`, {
+        method: 'POST',
+        headers: { 'X-Dashboard-Password': auth }
+      });
+      if (!r.ok) { div.textContent = `Erro ${r.status}: ${await r.text()}`; return; }
+      const data = await r.json();
+      div.innerHTML = `
+        <div style="color:#3fb950;margin-bottom:4px">✓ Demo criado com sucesso</div>
+        <div>Lead: ${data.lead_created?.name} (${data.lead_created?.company})</div>
+        <div>Ações do agente: ${data.agent_actions}</div>
+        <div>Enriquecido: ${data.enrichment_done ? '✓' : '✗'}</div>
+        <div>Email enviado: ${data.email_sent ? '✓' : '✗'}</div>
+        <div style="margin-top:8px;color:#7d8590">ID: ${data.lead_created?.id}</div>
+      `;
+      setTimeout(loadDashboard, 2000);
+    } catch(e) {
+      div.textContent = 'Erro ao executar demo: ' + e.message;
+    }
+  }
+
+  async function triggerEnrich(leadId) {
+    try {
+      const r = await fetch(`/api/agent/enrich/${leadId}`, {
+        method: 'POST',
+        headers: { 'X-Dashboard-Password': auth }
+      });
+      if (r.ok) { alert('Enriquecimento concluído!'); loadDashboard(); }
+    } catch(e) {}
+  }
+
+  function showSection(name) {
+    ['overview', 'leads', 'agent', 'comms'].forEach(s => {
+      document.getElementById(`section-${s}`).style.display = s === name ? 'block' : 'none';
+    });
+    const titles = {
+      overview: 'Visão Geral do Funil',
+      leads: 'Gestão de Leads',
+      agent: 'Agente IA',
+      comms: 'Timeline de Comunicações'
+    };
+    document.getElementById('section-title').textContent = titles[name];
+
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+
+    if (name === 'leads') loadAllLeads();
+    if (name === 'agent') loadAgentLogs();
+    if (name === 'comms') loadCommsTimeline();
+  }
+
+  function statusLabel(s) {
+    const labels = {
+      registered: 'Inscrito', enriched: 'Enriquecido', confirmed: 'Confirmado',
+      attended: 'Presente', follow_up: 'Follow-up', meeting_scheduled: 'Reunião',
+      converted: 'Convertido', no_show: 'No-show', cold: 'Frio'
+    };
+    return labels[s] || s;
+  }
+
+  function industryColor(ind) {
+    const colors = { financeiro: '#e94560', saúde: '#0f9b8e', manufatura: '#e3b341',
+                     varejo: '#a78bfa', governo: '#1f6feb', tecnologia: '#58a6ff' };
+    return colors[ind] || '#7d8590';
+  }
+
+  function formatDate(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+  }
+</script>
+</body>
+</html>
