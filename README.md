@@ -147,7 +147,7 @@ Tempo total: ~15 segundos (inclui 3 buscas web reais)
                              │ trigger assíncrono
                              ▼
 ┌─────────────────────────────────────────────────────────────────────┐
-│              AGENTE VIGIL (llama-3.3-70b via Groq — gratuito)        │
+│         AGENTE VIGIL (llama-4-scout-17b via Groq — gratuito)         │
 │                                                                      │
 │  ┌─────────────┐  ┌──────────────┐  ┌────────────────────────────┐  │
 │  │  Tool Use   │  │  Tool Use    │  │        Tool Use            │  │
@@ -182,7 +182,7 @@ Tempo total: ~15 segundos (inclui 3 buscas web reais)
 |--------|-----------|-----------------|
 | **Entrada** | Landing Page HTML + FastAPI | Captura de leads com validação |
 | **Orquestração** | FastAPI + APScheduler | Roteamento e agendamento de tarefas |
-| **Inteligência** | llama-3.3-70b (Groq) + Tool Use | Enriquecimento, personalização, decisões |
+| **Inteligência** | llama-4-scout-17b (Groq) + Tool Use | Enriquecimento, personalização, decisões |
 | **Persistência** | PostgreSQL + SQLAlchemy | Leads, comunicações, logs do agente |
 | **Comunicação** | Resend (email) | Envio de emails transacionais |
 | **Monitoramento** | Dashboard HTML + REST API | Visibilidade do funil em tempo real |
@@ -205,13 +205,13 @@ formulário        DuckDuckGo            D-7:  Teaser             D+3: Use case
 
 ## 3. Stack Tecnológico Justificado
 
-### LLM: llama-3.3-70b-versatile via Groq (gratuito)
+### LLM: meta-llama/llama-4-scout-17b-16e-instruct via Groq (gratuito)
 
-**Por quê Groq + llama para este MVP:**
-- **Gratuito**: Groq oferece free tier com 14.400 requests/dia — suficiente para todos os fluxos do evento
-- **API OpenAI-compatível**: o cliente `openai` Python se conecta ao Groq com uma mudança de `base_url`, sem reescrever o loop de tool use
+**Por quê Groq + Llama 4 Scout para este MVP:**
+- **Gratuito**: Groq oferece free tier com limite diário generoso — suficiente para todos os fluxos do evento
+- **API OpenAI-compatível**: o cliente `openai` Python se conecta ao Groq com mudança apenas de `base_url`, sem reescrever o loop de tool use
 - **Performance**: Groq usa hardware LPU dedicado — latência de ~200ms por call, ideal para agentes com múltiplas iterações de tool use
-- **llama-3.3-70b-versatile**: capacidade de raciocínio e geração de texto comparável a modelos fechados para casos de personalização de email
+- **Llama 4 Scout (17B MoE)**: suporte robusto a tool use/function calling; excelente para seguir instruções complexas de régua de negócios
 
 **Para produção — escolha ideal: Claude Sonnet 4.6 (Anthropic)**
 
